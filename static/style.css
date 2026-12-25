@@ -19,3 +19,22 @@ body.nuit{--fond:#0c0818; --texte:#ded8f5; --doux:#a49bc9; --panneau:#110c22; --
 /* ---------- Base ---------- */
 *{box-sizing:border-box}[hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body{margin:0;min-height:100vh;background:var(--fond);color:var(--texte);font:17px/1.55 Instrument,sans-serif;transition:background-color .35s,color .35s}
+header{display:flex;flex-wrap:wrap;gap:8px 30px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto;padding:22px 32px}
+main{max-width:1040px;margin:0 auto;padding:34px 32px 90px}
+.logo{font-weight:600;font-size:18px;color:inherit;text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center}
+nav a{color:var(--doux);text-decoration:none;padding:6px 0}nav a:hover,nav a[aria-current]{color:var(--texte)}nav a[aria-current]{font-weight:600}
+h1{font-size:clamp(42px,7.2vw,84px);font-weight:600;letter-spacing:-.045em;line-height:1;margin:0 0 20px;text-wrap:balance}
+h2{font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.15;margin:46px 0 14px}
+h3{font-size:24px;font-weight:600;letter-spacing:-.025em;margin:0 0 14px}
+.colle{white-space:nowrap}a{color:var(--bleu)}
+#intro p,#conseil,#jeu-debut p{font-size:21px;line-height:1.45;color:var(--doux);max-width:38em;margin:0 0 32px}
+button,.bouton{font:600 17px/1.2 Instrument,sans-serif;color:var(--texte);background:var(--gris);border:0;border-radius:99px;padding:14px 25px;cursor:pointer;display:inline-block;transition:background-color .15s}
+button:hover,.bouton:hover{background:var(--trait)}button:disabled{opacity:.55;cursor:default}
+.principal{background:var(--texte);color:var(--fond)}.principal:hover{background:var(--doux)}
+nav button{font-size:15px;padding:9px 16px}
+:focus-visible,.bouton:focus-within{outline:3px solid var(--bleu);outline-offset:3px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:20px}
+#erreur{color:var(--rouge);font-weight:600;margin:12px 0 0;min-height:4px}
