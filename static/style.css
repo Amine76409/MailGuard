@@ -1,0 +1,21 @@
+@font-face{font-family:Instrument;src:url(polices/instrument-sans-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Instrument;src:url(polices/instrument-sans-latin-600-normal.woff2);font-weight:600}
+
+/* ---------- Les couleurs : change-les ici, tout le site suit ---------- */
+:root{
+  --fond:#fff; --texte:#111114; --doux:#5b5b66; --panneau:#f3f3f6; --gris:#e6e6eb; --trait:#dcdce3;
+  --rouge:#c81a14; --orange:#9a4b00; --vert:#12693f; --bleu:#1b55c9;
+  --plein-rouge:#e5261f; --plein-orange:#f08a00; --plein-vert:#1f9d60;
+  --marque:#ffd9d6; --lien:#dbe6ff; --vise:#ffe36b; color-scheme:light}
+[data-theme=sombre]{
+  --fond:#111114; --texte:#f4f4f6; --doux:#a6a6b3; --panneau:#1d1d22; --gris:#2e2e36; --trait:#34343d;
+  --rouge:#ff867f; --orange:#ffb45c; --vert:#6fdca4; --bleu:#9dbcff;
+  --plein-rouge:#ff4a42; --plein-orange:#ffa02e; --plein-vert:#35c27e;
+  --marque:#64211e; --lien:#24396e; --vise:#6b5600; color-scheme:dark}
+/* la lumiere s'eteint quand la lampe UV est allumee, dans les deux modes */
+body.nuit{--fond:#0c0818; --texte:#ded8f5; --doux:#a49bc9; --panneau:#110c22; --gris:#251c44; --trait:#2d2350;
+  --rouge:#ff8a9c; --orange:#ffbd66; --vert:#79e8b0; --bleu:#b3a8ff; --plein-rouge:#ff4d6a; color-scheme:dark}
+
+/* ---------- Base ---------- */
+*{box-sizing:border-box}[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
