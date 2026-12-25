@@ -51,3 +51,20 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 
 /* ---------- Le mail ---------- */
 #enveloppe{margin-bottom:20px}#enveloppe p{margin:0;color:var(--doux);overflow-wrap:anywhere}#enveloppe h2{margin:4px 0;overflow-wrap:anywhere}
+#env-reponse{color:var(--rouge)!important}#env-date{font-size:16px}
+.cachets{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.cachets:empty{display:none}
+.cachet{font-weight:600;font-size:14px;border-radius:99px;padding:5px 12px;background:var(--gris);color:var(--doux);cursor:help}.cachet.pass{color:var(--vert)}.cachet.fail{background:var(--marque);color:var(--texte)}
+.nuit .cachet.fail{background:#3a1430}
+.lettre{position:relative}
+textarea,.page{display:block;width:100%;border:0;border-radius:20px;margin:0;background:var(--panneau);color:var(--texte);padding:26px 28px 30px;font:19px/1.7 Instrument,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;transition:background-color .35s}
+textarea{height:290px;resize:vertical}textarea:focus{outline:3px solid var(--texte);outline-offset:0}textarea::placeholder{color:var(--doux);opacity:1}
+#lecture{max-height:560px;overflow:auto}
+mark{color:inherit;background:var(--marque);border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone;transition:background-color .15s}
+mark.lien{background:var(--lien)}mark.lien.mauvais{background:var(--marque);text-decoration:underline;text-decoration-color:var(--plein-rouge);text-decoration-thickness:3px;text-underline-offset:5px}
+#lecture mark{cursor:help}#lecture mark.vu{background:var(--vise)}
+mark sup{font-weight:600;font-size:12px;line-height:0;margin-left:2px;color:var(--rouge)}
+#pieces{list-style:none;margin:14px 0 0;padding:0}#pieces li{color:var(--rouge);overflow-wrap:anywhere}#pieces code{display:block;font:13px/1.5 ui-monospace,Consolas,monospace;color:var(--doux)}
+
+/* ---------- Lampe UV : meme texte, encre fluo, visible seulement sous la lampe ---------- */
+#uv{position:absolute;inset:0;overflow:hidden;background:#1b0b4a;color:#7c69cc;pointer-events:none;
+  -webkit-mask:radial-gradient(circle 150px at var(--x,50%) var(--y,30%),#000 55%,transparent);mask:radial-gradient(circle 150px at var(--x,50%) var(--y,30%),#000 55%,transparent)}
