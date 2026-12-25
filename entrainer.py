@@ -42,3 +42,87 @@ def nettoyer_lien(lien):
     return "^" + hote + "$" + u.path + ("?" + u.query if u.query else "")
 
 
+def chiffres_du_lien(lien):
+    # transforme un lien en liste de nombres
+    _, u, hote = lire_lien(lien)
+    if u is None:
+        return [0] * 15
+    hote = hote.removeprefix("www.")
+    chemin = u.path + ("?" + u.query if u.query else "")
+    tout = hote + chemin
+    total = max(1, len(hote))
+    hasard = -sum(hote.count(c) / total * math.log2(hote.count(c) / total) for c in set(hote))
+    dom = domaine_principal(hote)
+    return [
+        len(hote), len(chemin), hote.count("."), hote.count("-"),
+        sum(c.isdigit() for c in hote), sum(c.isdigit() for c in chemin),
+        chemin.count("/"), len(u.query), tout.count("="), tout.count("@"),
+        hasard, sum(m in tout.lower() for m in MOTS_LIEN),
+        int(dom.split(".")[-1] in FINS_LOUCHES), int(est_heberge(hote)),
+        int(re.fullmatch(r"[\d.]+", hote) is not None),
+    ]
+
+
+def risque_lien(modele, liens):
+    # moyenne de deux avis : la forme du lien (chiffres) et ses lettres
+    lettres = modele["lettres"].predict_proba([nettoyer_lien(l) for l in liens])[:, 1]
+    forme = modele["forme"].predict_proba([chiffres_du_lien(l) for l in liens])[:, 1]
+    return 0.6 * lettres + 0.4 * forme
+
+
+def modele_mots(minimum=5):
+    return make_pipeline(
+        TfidfVectorizer(ngram_range=(1, 2), min_df=minimum, max_features=40000, sublinear_tf=True),
+        LogisticRegression(C=5, max_iter=1000, class_weight="balanced"),
+    )
+
+
+def noter(vrai, prevu):
+    return {
+        "justesse": round(accuracy_score(vrai, prevu) * 100, 1),
+        "precision": round(precision_score(vrai, prevu) * 100, 1),
+        "rappel": round(recall_score(vrai, prevu) * 100, 1),
+        "nombre": len(vrai),
+    }
+
+
+def lire_lignes(fichier):
+    with open(fichier, encoding="utf-8") as f:
+        return [l.strip() for l in f if l.strip() and not l.startswith("#")]
+
+
+def groupes_ressemblants(textes, seuil=0.55):
+    """Met dans le meme groupe les messages presque pareils (la meme arnaque recopiee)."""
+    v = TfidfVectorizer(sublinear_tf=True).fit_transform(textes)
+    proches = (v @ v.T).tocsr()
+    groupe = list(range(len(textes)))
+
+    def chef(i):
+        while groupe[i] != i:
+            i = groupe[i]
+        return i
+
+    for i in range(len(textes)):
+        ligne = proches[i]
+        for j, valeur in zip(ligne.indices, ligne.data):
+            if j < i and valeur > seuil:
+                groupe[chef(i)] = chef(j)
+    return [chef(i) for i in range(len(textes))]
+
+
+def charger_francais():
+    d = pd.read_csv("donnees/francais.csv.gz")
+    bons = pd.DataFrame({"texte": lire_lignes("donnees/bons_mails_fr.txt"), "label": 0})
+    return pd.concat([d, bons], ignore_index=True)
+
+
+def tester_francais(d):
+    # 5 tours : a chaque fois on cache 1 message sur 5, sans jamais separer deux copies
+    x = d["texte"].map(nettoyer_francais)
+    risque = np.zeros(len(d))
+    for appris, cache in GroupKFold(5).split(x, groups=groupes_ressemblants(x)):
+        m = modele_mots(2).fit(x.iloc[appris], d["label"].iloc[appris])
+        risque[cache] = m.predict_proba(x.iloc[cache])[:, 1]
+    return risque
+
+
