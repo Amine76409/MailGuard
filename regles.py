@@ -155,3 +155,47 @@ def deguisement(hote):
     return None
 
 
+def regles_lien(lien):
+    """Renvoie (points sur 100, liste de raisons) pour un lien."""
+    donne = lien
+    lien, u, hote = lire_lien(lien)
+    raisons = []
+
+    def ajoute(points, titre, detail):
+        raisons.append({"points": points, "titre": titre, "detail": detail})
+
+    if u is None or "." not in hote and ":" not in hote:
+        return 0, [{"points": 0, "titre": "Lien illisible", "detail": "Ce n'est pas une adresse web valide."}]
+    if est_officiel(hote) and "@" not in u.netloc:
+        return 0, []
+
+    dom = domaine_principal(hote)
+    copie = deguisement(hote)
+    if copie:
+        ajoute(60, "Faux domaine", f"Ça ressemble à {copie[0]}, mais le vrai site est {copie[1]}, pas {dom}.")
+    elif "gouv" in re.split(r"[.\-_]", hote):
+        ajoute(58, "Faux site de l'État", f"Les vrais sites de l'État finissent par .gouv.fr, pas par {dom}.")
+    if re.fullmatch(r"[\d.]+", hote) or ":" in hote:
+        ajoute(45, "Adresse IP", "Un vrai site utilise un nom, pas une suite de chiffres.")
+    if "@" in u.netloc:
+        ajoute(50, "Piège avec @", f"Tout ce qui est avant le @ est ignoré : tu irais sur {hote}.")
+    if "xn--" in hote:
+        ajoute(40, "Lettres spéciales", "Le nom utilise des lettres qui imitent les nôtres.")
+    if dom in RACCOURCISSEURS:
+        ajoute(30, "Lien raccourci", "On ne voit pas où il mène vraiment.")
+    if dom.split(".")[-1] in FINS_LOUCHES:
+        ajoute(25, "Extension à risque", f"Les adresses en .{dom.split('.')[-1]} sont souvent utilisées pour des arnaques.")
+    if est_heberge(hote):
+        ajoute(14, "Page gratuite", "N'importe qui peut créer une page à cette adresse.")
+    if hote.count(".") >= 4:
+        ajoute(20, "Trop de sous-domaines", "Une longue adresse sert souvent à cacher le vrai site.")
+    if dom.count("-") >= 2:
+        ajoute(15, "Beaucoup de tirets", "Les vrais sites en ont rarement autant.")
+    mots = [m for m in MOTS_LIEN if m in lien.lower()]
+    if mots:
+        ajoute(min(24, 12 * len(mots)), "Mots pièges dans le lien", "On y trouve : " + ", ".join(mots[:4]) + ".")
+    if lien.startswith("http://") and donne.lower().startswith("http:"):
+        ajoute(8, "Pas de HTTPS", "La connexion n'est pas chiffrée.")
+    return min(100, sum(r["points"] for r in raisons)), raisons
+
+
