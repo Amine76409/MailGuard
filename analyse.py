@@ -105,3 +105,64 @@ def analyser_fichier(octets):
     return analyser_message(courrier.lire_mail(octets))
 
 
+def analyser_message(c):
+    texte = c["texte"][:20000]
+    enveloppe = c if "adresse" in c else None
+
+    # 1. le texte
+    lu = (c.get("objet", "") + "\n" + texte) if c.get("brut") else texte
+    raisons, surligne = regles_texte(texte)[1:]
+    if c.get("brut"):  # l'objet compte aussi, mais il n'est pas dans la lettre affichee
+        deja = {r["type"] for r in raisons}
+        raisons += [r for r in regles_texte(c["objet"])[1] if r["type"] not in deja]
+    part_texte = nombre_points(raisons) / 100 * 0.8
+
+    # 2. les liens (caches dans du HTML, ou ecrits dans le texte)
+    trouves = [l for l in c.get("liens", []) if re.match(r"https?:", l["lien"].strip(), re.I)]
+    pris = [(l["debut"], l["fin"]) for l in trouves]
+    for t in MOTIF_LIEN.finditer(texte):
+        if not any(d <= t.start() < f for d, f in pris):
+            trouves.append({"debut": t.start(), "fin": t.end(), "lien": t.group().rstrip(".,;:!?")})
+    liens = {}
+    for l in trouves:
+        adresse = l["lien"].strip()
+        if adresse not in liens and len(liens) < 15:
+            liens[adresse] = analyser_lien(adresse, courrier.lien_deguise(texte[l["debut"]:l["fin"]], adresse))
+        surligne.append({"debut": l["debut"], "fin": l["fin"], "type": "lien", "titre": "Va vers " + (lire_lien(adresse)[2] or adresse)})
+    pire = max((r["score"] for r in liens.values()), default=0)
+    if pire >= 35:
+        n = sum(r["score"] >= 35 for r in liens.values())
+        raisons.append({"points": pire, "titre": "Lien louche" if n == 1 else f"{n} liens louches", "type": "lien",
+                        "detail": "Regarde la radiographie du lien plus bas."})
+
+    # 3. l'expediteur et les pieces jointes
+    points_env = 0
+    if enveloppe:
+        env = courrier.regles_enveloppe(c)
+        points_env = nombre_points(env)
+        raisons += env
+
+    # 4. l'IA
+    francais = est_francais(lu)
+    p, mots = lire_ia(lu, francais)
+    # le modele francais a vu moins d'exemples, donc il pese un peu moins
+    part_ia = 0 if p is None else max(0, p - 0.4) / 0.6 * (0.5 if francais else 0.6)
+
+    score = melanger(part_ia, part_texte, pire / 100 * 0.85, points_env / 100 * 0.9)
+    # expediteur officiel ET prouve par DMARC, sans lien louche : on baisse
+    prouve = bool(enveloppe) and c["tampons"].get("dmarc") == "pass" and est_officiel(c["adresse"].split("@")[-1])
+    if prouve and pire < 35 and points_env == 0:
+        score = min(score, 20)
+
+    parties = [
+        {"nom": "Texte", "valeur": round(part_texte * 100)},
+        {"nom": "IA", "valeur": round(part_ia * 100) if p is not None else None},
+        {"nom": "Liens", "valeur": round(pire * 0.85) if liens else None},
+        {"nom": "Expéditeur", "valeur": round(points_env * 0.9) if enveloppe else None},
+    ]
+    raisons.sort(key=lambda r: -r["points"])
+    visible = None
+    if enveloppe:
+        visible = {k: c[k] for k in ("nom", "adresse", "reponse", "objet", "a", "date", "tampons", "pieces", "brut")} | {"prouve": prouve}
+    return resultat("mail", score, ia=None if p is None else round(p * 100), mots=mots, langue="fr" if francais else "en", parties=parties,
+                    raisons=raisons, liens=sorted(liens.values(), key=lambda r: -r["score"]), surligne=surligne, texte=texte, enveloppe=visible)
