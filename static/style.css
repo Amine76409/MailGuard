@@ -68,3 +68,19 @@ mark sup{font-weight:600;font-size:12px;line-height:0;margin-left:2px;color:var(
 /* ---------- Lampe UV : meme texte, encre fluo, visible seulement sous la lampe ---------- */
 #uv{position:absolute;inset:0;overflow:hidden;background:#1b0b4a;color:#7c69cc;pointer-events:none;
   -webkit-mask:radial-gradient(circle 150px at var(--x,50%) var(--y,30%),#000 55%,transparent);mask:radial-gradient(circle 150px at var(--x,50%) var(--y,30%),#000 55%,transparent)}
+#uv.balaie{-webkit-mask:linear-gradient(transparent,#000 18%,#000 82%,transparent) 0 var(--b,-240px)/100% 240px no-repeat;mask:linear-gradient(transparent,#000 18%,#000 82%,transparent) 0 var(--b,-240px)/100% 240px no-repeat}
+#uv mark{background:none;color:#eaff5c;text-shadow:0 0 9px #c8ff00,0 0 24px #9dff00;text-decoration:none}
+#uv mark.lien{color:#6bf6ff;text-shadow:0 0 9px #00e5ff,0 0 24px #00b7ff}#uv mark.lien.mauvais{color:#ff8ad8;text-shadow:0 0 9px #ff2fb3,0 0 24px #ff0095}
+#uv sup,.nuit #lecture sup{visibility:hidden}
+.nuit #lecture{color:#4a4168}.nuit #lecture mark{background:none;text-decoration:none}
+body.nuit #lecture{cursor:none}body.nuit.scan #lecture{cursor:wait}
+#lampe[aria-pressed=true]{background:#eaff5c;color:#1b0b4a}
+
+/* ---------- Les indices ---------- */
+#raisons{list-style:none;padding:0;margin:0;counter-reset:r;display:grid;gap:18px}
+#raisons li{display:grid;grid-template-columns:30px minmax(0,1fr);counter-increment:r}#raisons li::before{content:counter(r);color:var(--rouge);font-weight:600;font-size:19px}
+#raisons b{display:block;font-weight:600;font-size:19px;line-height:1.4}#raisons span{color:var(--doux);overflow-wrap:anywhere}
+#raisons li.cible{cursor:pointer}#raisons li.cible:hover b{text-decoration:underline;text-underline-offset:4px}
+#ia{color:var(--doux);margin:26px 0}#raisons:empty+#ia{margin-top:0}#ia b{color:var(--texte);font-weight:600}
+.partie{display:grid;grid-template-columns:92px minmax(0,1fr) 30px;gap:12px;align-items:center;font-size:16px;margin-bottom:7px}
+.partie div{height:8px;border-radius:4px;background:var(--gris);overflow:hidden}.partie i{display:block;height:100%;border-radius:4px;background:var(--texte);transition:width .7s cubic-bezier(.2,.8,.3,1)}
