@@ -44,3 +44,33 @@ class TestLiens(unittest.TestCase):
             self.assertGreaterEqual(analyse.analyser_lien(l)["score"], 65, l)
         self.assertGreaterEqual(analyse.analyser_lien("https://amende-gouv.info/payer")["score"], 35)
 
+    def test_normaux(self):
+        for l in ("https://www.orange.fr", "https://boutique.orange.fr/x", "https://pineapple.com", "https://www.impots.gouv.fr",
+                  "https://ytrack.learn.ynov.com", "https://github.com/a/b", "https://www.auchan.fr", "https://upstream.dev", "https://theosugier.vercel.app"):
+            self.assertLess(analyse.analyser_lien(l)["score"], 35, l)
+
+    def test_trouver(self):
+        t = "va sur free-paiement.site, ou www.a.fr/x. mais pas jean@free.fr ni fichier.txt ni v1.2"
+        self.assertEqual([m.group().rstrip(".,") for m in MOTIF_LIEN.finditer(t)], ["free-paiement.site", "www.a.fr/x"])
+
+    def test_deguise(self):
+        self.assertTrue(courrier.lien_deguise("www.paypal.com", "http://x.top"))
+        self.assertFalse(courrier.lien_deguise("paypal.com", "https://www.paypal.com/a"))
+        self.assertFalse(courrier.lien_deguise("Clique ici", "http://x.top"))
+
+
+class TestTextes(unittest.TestCase):
+    def test_arnaques(self):
+        for t in ("Votre compte a été suspendu. Confirmez votre mot de passe sous 24h.",
+                  "J'ai piraté votre ordinateur, envoyez 500 € en bitcoin.",
+                  "Maman, j'ai changé de numéro, écris-moi sur WhatsApp"):
+            self.assertGreaterEqual(analyse.analyser(t)["score"], 35, t)
+
+    def test_surlignage_dans_le_texte(self):
+        r = analyse.analyser("  Cher client,\r\nCliquez ici sous 24h : http://a.top/login ")
+        for s in r["surligne"]:
+            self.assertTrue(0 <= s["debut"] < s["fin"] <= len(r["texte"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
