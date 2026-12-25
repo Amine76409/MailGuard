@@ -259,3 +259,33 @@ async function demander(url, options) {
   }
   $("bouton").disabled = false;
 }
+const analyser = () => demander("/analyser", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texte: $("texte").value }) });
+function envoyerFichier(f) {
+  if (!f) return;
+  location.hash = "analyser";
+  recommencer();
+  const d = new FormData();
+  d.append("mail", f);
+  demander("/fichier", { method: "POST", body: d });
+}
+$("bouton").onclick = analyser;
+$("texte").onkeydown = (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) analyser(); };
+$("fichier").onchange = () => { envoyerFichier($("fichier").files[0]); $("fichier").value = ""; };
+document.querySelectorAll("[data-ex]").forEach((b) => (b.onclick = () => { $("texte").value = EXEMPLES[b.dataset.ex]; analyser(); }));
+document.querySelectorAll("[data-fichier]").forEach((b) => (b.onclick = () => demander("/exemple/" + b.dataset.fichier)));
+
+// Glisser-deposer un .eml n'importe ou
+let dessus = 0;
+const fichierGlisse = (e) => e.dataTransfer?.types.includes("Files");
+addEventListener("dragenter", (e) => { if (fichierGlisse(e)) { dessus++; $("depot").hidden = false; } });
+addEventListener("dragleave", (e) => { if (fichierGlisse(e) && --dessus <= 0) { dessus = 0; $("depot").hidden = true; } });
+addEventListener("dragover", (e) => fichierGlisse(e) && e.preventDefault());
+addEventListener("drop", (e) => { if (!fichierGlisse(e)) return; e.preventDefault(); dessus = 0; $("depot").hidden = true; envoyerFichier(e.dataTransfer.files[0]); });
+
+// ---------- Que faire ----------
+const site = (nom, url) => ({ nom, url });
+const GESTES = {
+  non: [["Ne réponds pas et ne clique sur rien."], ["Signale-le : un mail sur ", site("signal-spam.fr", "https://www.signal-spam.fr"), ", un SMS en le transférant au 33700, un faux site sur ", site("phishing-initiative.fr", "https://phishing-initiative.fr"), "."], ["Ensuite, supprime-le."]],
+  clic: [["Ferme la page. N'écris rien dedans."], ["Si un fichier s'est téléchargé, ne l'ouvre pas et supprime-le."], ["Lance une analyse antivirus."], ["Garde le message comme preuve, puis signale-le sur ", site("signal-spam.fr", "https://www.signal-spam.fr"), "."]],
+  donne: [["Mot de passe donné : change-le tout de suite, partout où tu l'utilises."], ["Carte ou banque : appelle ta banque pour faire opposition."], ["Garde des preuves : le message, l'adresse du site, des captures."], ["Va sur ", site("17cyber.gouv.fr", "https://17cyber.gouv.fr"), " pour être aidé gratuitement, et porte plainte si on t'a pris de l'argent."]],
+};
