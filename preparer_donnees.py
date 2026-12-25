@@ -35,3 +35,46 @@ def lire_mails(nom, garder_label, label_final):
     })
 
 
+def lire_francais():
+    # les noms de fichiers et de colonnes sont en chinois (l'autrice est chinoise)
+    p = pd.read_csv(telecharger(FRANCAIS, "法语钓鱼语料_319条.csv"))
+    p = p[p["类型"].isin(["邮件", "短信", "网页"])]  # mails, SMS et pages web
+    p = p[~p["原文（法语）"].str.startswith("[")]    # enleve les descriptions
+    sms = pd.read_csv(telecharger(FRANCAIS, "法语垃圾短信_1272条.csv"))
+    normaux = sms[sms["标签(1=垃圾,0=正常)"] == 0]
+    return pd.concat([
+        pd.DataFrame({"texte": p["原文（法语）"], "label": 1}),
+        pd.DataFrame({"texte": normaux["短信内容（法语）"], "label": 0}),
+    ]).drop_duplicates("texte")
+
+
+def main():
+    os.makedirs(BRUTS, exist_ok=True)
+
+    mails = pd.concat([
+        lire_mails("Nazario.csv", 1, 1),         # vrai phishing 2015-2022
+        lire_mails("Nigerian_Fraud.csv", 1, 1),  # arnaques a l'heritage
+        lire_mails("SpamAssasin.csv", 0, 0),     # mails normaux
+        lire_mails("CEAS_08.csv", 0, 0).sample(8000, random_state=1),
+    ])
+    mails = mails[mails["texte"].str.len() > 40]
+    # tres important : enlever les doublons, sinon le test est truque
+    mails["debut"] = mails["texte"].str.lower().str.replace(r"\W+", " ", regex=True).str[:300]
+    mails = mails.drop_duplicates("debut").drop(columns="debut")
+    mails.to_csv("donnees/emails.csv.gz", index=False)
+
+    liens = pd.read_excel(telecharger(LIENS, "data_bal - 20000.xlsx"))
+    liens = liens.rename(columns={"URLs": "url", "Labels": "label"})
+    liens = liens.drop_duplicates("url")
+    liens.to_csv("donnees/liens.csv.gz", index=False)
+
+    francais = lire_francais()
+    francais.to_csv("donnees/francais.csv.gz", index=False)
+    print("Messages francais :", francais["label"].value_counts().to_dict())
+
+    print(mails.groupby(["source", "label"]).size())
+    print("Liens :", len(liens))
+
+
+if __name__ == "__main__":
+    main()
