@@ -1,0 +1,22 @@
+# Messages normaux gardes a part : l'IA ne les voit JAMAIS pendant l'entrainement.
+# Ils servent a mesurer les fausses alertes en francais.
+Bonjour, votre panier drive est prêt, vous pouvez venir quand vous voulez avant 20h. À tout de suite.
+Votre colis arrive demain entre 9h et 13h. Vous pouvez suivre le livreur dans l'application.
+Votre facture d'électricité est disponible : 54,20 € seront prélevés le 12 janvier.
+Bonjour, votre carte bancaire arrive bientôt à expiration. La nouvelle sera envoyée à votre domicile, vous n'avez rien à faire.
+Le secrétariat vous rappelle que les certificats de scolarité sont à retirer au bureau 12.
+Salut, urgent : il manque ta partie du projet, tu peux la pousser sur GitHub avant minuit ?
+Votre retour a été reçu dans notre entrepôt. Nous vous remboursons dans les cinq jours.
+Bonjour, l'entretien aura lieu lundi à 11h dans nos bureaux. Demandez Madame Roux à l'accueil.
+Votre code de validation est 90417. Il est valable 10 minutes. Ne le donnez à personne.
+La mairie vous informe que la collecte des déchets est décalée d'un jour cette semaine.
+Votre abonnement de sport est renouvelé pour un an. Merci de votre fidélité.
+Coucou maman, je rentre avec le car de 18h, tu peux venir me chercher à la gare ?
+Bonjour, pensez à rendre le matériel emprunté avant les vacances. Merci d'avance.
+Votre demande de congés du 2 au 6 février est acceptée. Bonnes vacances.
+Bonjour Madame, votre voiture est réparée. Le montant est de 180 €, à régler sur place.
+Le concert est reporté au 14 avril. Vos billets restent valables, aucune démarche n'est nécessaire.
+Votre compte a été créé avec succès. Bienvenue ! Vous pouvez compléter votre profil quand vous le souhaitez.
+Merci de votre don. Votre reçu fiscal vous sera envoyé au printemps.
+Votre vol est à l'heure. Embarquement porte B12 à partir de 7h40. Bon voyage.
+Bonjour, j'ai bien reçu ton message, je regarde ça ce week-end et je te dis.
