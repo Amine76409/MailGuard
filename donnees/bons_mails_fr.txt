@@ -1,0 +1,44 @@
+# Messages normaux ecrits a la main pour ce projet (un par ligne).
+# Ils apprennent a l'IA qu'un vrai message peut parler de colis, de facture ou de compte.
+Bonjour, votre commande est prête. Vous pouvez la retirer au drive entre 18h et 19h avec votre pièce d'identité.
+Votre colis a été livré aujourd'hui à 14h12 dans votre boîte aux lettres. Merci pour votre confiance.
+Votre facture du mois de novembre est disponible dans votre espace client. Le prélèvement aura lieu le 5 décembre.
+Bonjour Amine, le rendu du projet est repoussé à vendredi soir. Déposez votre travail sur la plateforme comme d'habitude.
+Votre rendez-vous chez le dentiste est confirmé pour mardi 12 à 9h30. Pour annuler, appelez le cabinet.
+Votre code de connexion est 482913. Ne le partagez avec personne. Si vous n'avez rien demandé, ignorez ce message.
+Merci pour votre achat ! Voici le récapitulatif de votre commande : un clavier, une souris. Livraison prévue jeudi.
+Salut, tu peux m'envoyer le lien du dépôt avant ce soir ? C'est urgent, je dois faire la présentation demain.
+Bonjour, suite à notre appel, je vous envoie le devis en pièce jointe. N'hésitez pas si vous avez des questions.
+Votre train de 17h42 a environ 15 minutes de retard. Nous vous prions de nous excuser pour la gêne occasionnée.
+Rappel : la bibliothèque sera fermée lundi pour inventaire. Vous pouvez rendre vos livres dans la boîte extérieure.
+Votre abonnement a bien été résilié. Vous gardez l'accès jusqu'au 31. Aucune action n'est nécessaire.
+Bonjour à tous, la réunion de demain est annulée. Je vous propose un nouveau créneau mercredi à 14h.
+Votre remboursement de 24,90 € a été effectué sur la carte utilisée pour la commande. Comptez trois jours.
+Nouvelle connexion à votre compte depuis un ordinateur à Aix. Si c'était vous, vous n'avez rien à faire.
+Bonjour, votre candidature a bien été reçue. Nous reviendrons vers vous d'ici deux semaines.
+Le relevé de vos remboursements est disponible. Connectez-vous à votre compte depuis l'application ou le site habituel.
+Votre inscription au tournoi est validée. Pensez à apporter une gourde et des baskets propres.
+Bonjour, le colis est chez le voisin du deuxième, il est là toute la soirée. Bonne journée.
+Chers parents, la sortie scolaire de jeudi est maintenue. Prévoyez un pique-nique et une veste.
+Votre avis d'impôt est disponible dans votre espace particulier. Aucun paiement n'est à faire, vous serez prélevé.
+Madame, Monsieur, veuillez trouver ci-joint la quittance de loyer du mois d'octobre. Cordialement, l'agence.
+Votre mot de passe a été modifié le 3 mars. Si vous êtes à l'origine de ce changement, aucune action n'est requise.
+Coucou, je suis bien arrivée. Je t'appelle ce soir après le repas. Bisous.
+Bonjour, les horaires de la semaine prochaine sont affichés au magasin. Lundi vous commencez à 8h.
+Newsletter de décembre : nos conseils pour l'hiver, trois recettes et les dates du marché de Noël.
+Votre billet est en pièce jointe. Présentez-le à l'entrée, sur votre téléphone ou imprimé.
+Bonjour, le plombier passera demain entre 10h et midi. Merci de laisser l'accès au compteur.
+Merci d'avoir participé à notre enquête. Les résultats seront publiés sur le site de l'école.
+Votre réservation à l'hôtel est confirmée pour deux nuits. Le petit déjeuner est compris. Annulation gratuite jusqu'à la veille.
+Salut Théo, j'ai corrigé le bug dans la fonction, tu peux récupérer la dernière version et relancer les tests.
+Votre carte de fidélité a été créditée de 12 points. Bonne continuation et à bientôt en magasin.
+Bonjour, la livraison prévue aujourd'hui est reportée à demain à cause de la neige. Vous n'avez rien à payer.
+Votre dossier est complet. La décision vous sera envoyée par courrier dans un délai d'un mois.
+Bonjour, merci de me confirmer votre présence au repas de samedi pour que je réserve la bonne table.
+Votre contrat arrive à échéance le 30 juin. Votre conseiller vous appellera pour faire le point.
+Le cours de réseaux est déplacé en salle 204. Pensez à prendre votre ordinateur et le câble.
+Votre demande a été prise en compte sous le numéro 4471. Un technicien vous rappellera dans la journée.
+Bonjour, vous trouverez le compte rendu de la réunion en pièce jointe. Merci de le relire avant lundi.
+Votre paiement de 9,99 € a bien été reçu. Merci. Votre reçu est disponible dans l'application.
+Maintenance prévue dimanche entre 2h et 4h : le site sera indisponible pendant l'opération.
+Joyeux anniversaire ! Profite bien de ta journée, on fête ça samedi à la maison.
