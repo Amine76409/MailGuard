@@ -1,0 +1,4 @@
+donnees/*.gz
+donnees/bruts/
+modele.joblib
+__pycache__/
