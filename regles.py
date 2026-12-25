@@ -95,3 +95,63 @@ MOTIF_LIEN = re.compile(r"(?:https?://|www\.)[^\s<>\"'\])»]+"
                         r"|(?<![\w@.\-/])(?:[a-z0-9\-]+\.)+(?:" + FINS + r")(?![\w@\-])(?:/[^\s<>\"'\])»]*)?", re.I)
 
 
+def distance(a, b):
+    # nombre de lettres a changer pour passer de a a b (Levenshtein)
+    ligne = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        nouvelle = [i]
+        for j, y in enumerate(b, 1):
+            nouvelle.append(min(ligne[j] + 1, nouvelle[j - 1] + 1, ligne[j - 1] + (x != y)))
+        ligne = nouvelle
+    return ligne[-1]
+
+
+def lire_lien(lien):
+    lien = lien.strip().rstrip(".,;:!?")
+    if "://" not in lien:
+        lien = "http://" + lien
+    try:
+        u = urlparse(lien)
+        return lien, u, (u.hostname or "").lower()
+    except ValueError:
+        return lien, None, ""
+
+
+def domaine_principal(hote):
+    # login.paypal.com -> paypal.com
+    morceaux = hote.split(".")
+    if len(morceaux) >= 3 and ".".join(morceaux[-2:]) in FINS_DOUBLES:
+        return ".".join(morceaux[-3:])
+    return ".".join(morceaux[-2:])
+
+
+def est_heberge(hote, chemin=""):
+    return any(hote == h or hote.endswith("." + h) for h in HEBERGEURS)
+
+
+def est_officiel(hote):
+    if est_heberge(hote) or domaine_principal(hote) in RACCOURCISSEURS:
+        return False
+    if hote.endswith(".gouv.fr") or domaine_principal(hote) == "service-public.fr":
+        return True
+    dom = domaine_principal(hote)
+    return any(dom in vrais for vrais in MARQUES.values())
+
+
+def deguisement(hote):
+    # cherche une marque copiee : paypa1.com, arnazon.fr, paypal.com.evil.top
+    if est_officiel(hote):
+        return None
+    dom = domaine_principal(hote)
+    for mot in re.split(r"[.\-_]", hote):
+        propre = mot.replace("0", "o").replace("1", "l").replace("3", "e").replace("5", "s").replace("rn", "m").replace("vv", "w")
+        for marque, vrais in MARQUES.items():
+            if marque in (mot, propre):
+                seul = mot == dom.split(".")[0]  # ex : "orange.com" ou "ups.net", trop vague
+                if not (marque in COURTS and seul):
+                    return marque, vrais[0]
+            if marque not in COURTS and len(marque) >= 6 and (marque in propre or distance(propre, marque) == 1):
+                return marque, vrais[0]
+    return None
+
+
