@@ -1,0 +1,16 @@
+Authentication-Results: mx.boite-mail.example; spf=pass smtp.mailfrom=librairie-du-cours.example; dkim=pass; dmarc=pass header.from=librairie-du-cours.example
+From: "Librairie du Cours" <bonjour@librairie-du-cours.example>
+To: amine@boite-mail.example
+Subject: =?utf-8?q?Votre_livre_est_arriv=C3=A9?=
+Date: Tue, 22 Dec 2026 16:40:05 +0100
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Bonjour Amine,
+
+Le livre que vous avez commandé est arrivé au magasin. Nous vous le gardons jusqu'au 10 janvier.
+
+Vous pouvez passer quand vous voulez, du mardi au samedi, de 10h à 19h.
+
+Bonnes fêtes,
+Claire, de la Librairie du Cours
