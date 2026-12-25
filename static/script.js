@@ -289,3 +289,31 @@ const GESTES = {
   clic: [["Ferme la page. N'écris rien dedans."], ["Si un fichier s'est téléchargé, ne l'ouvre pas et supprime-le."], ["Lance une analyse antivirus."], ["Garde le message comme preuve, puis signale-le sur ", site("signal-spam.fr", "https://www.signal-spam.fr"), "."]],
   donne: [["Mot de passe donné : change-le tout de suite, partout où tu l'utilises."], ["Carte ou banque : appelle ta banque pour faire opposition."], ["Garde des preuves : le message, l'adresse du site, des captures."], ["Va sur ", site("17cyber.gouv.fr", "https://17cyber.gouv.fr"), " pour être aidé gratuitement, et porte plainte si on t'a pris de l'argent."]],
 };
+function choisirCas(cas) {
+  document.querySelectorAll("[data-cas]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.cas === cas));
+  $("gestes").replaceChildren(...GESTES[cas].map((morceaux) => {
+    const li = balise("li");
+    for (const m of morceaux) {
+      if (typeof m === "string") { li.append(m); continue; }
+      const a = balise("a", m.nom);
+      a.href = m.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      li.append(a);
+    }
+    return li;
+  }));
+}
+document.querySelectorAll("[data-cas]").forEach((b) => (b.onclick = () => choisirCas(b.dataset.cas)));
+
+// ---------- Rapport ----------
+// on casse les liens (hxxp, [.]) pour que personne ne clique dessus
+const desarmer = (l) => l.replace(/^http/i, "hxxp").replaceAll(".", "[.]");
+$("copier").onclick = async () => {
+  const r = dernier, l = [`Rapport du ${new Date().toLocaleString("fr-FR")}`, `Verdict : ${r.verdict}, ${r.score} sur 100`];
+  if (r.enveloppe) l.push(`Expéditeur : ${r.enveloppe.nom} <${desarmer(r.enveloppe.adresse)}>`, `Objet : ${r.enveloppe.objet}`);
+  if (r.raisons.length) l.push("", "Indices :", ...r.raisons.map((x) => `- ${x.titre} : ${x.detail}`));
+  if (r.liens.length) l.push("", "Liens (désarmés) :", ...r.liens.map((x) => `- ${desarmer(x.lien)} (${x.score} sur 100)`));
+  if (r.enveloppe?.pieces.length) l.push("", "Pièces jointes :", ...r.enveloppe.pieces.map((p) => `- ${p.nom}, SHA-256 ${p.sha256}`));
+  try { await navigator.clipboard.writeText(l.join("\n")); $("copier").textContent = "Copié"; }
+  catch { $("copier").textContent = "Copie impossible"; }
+  setTimeout(() => ($("copier").textContent = "Copier le rapport"), 1500);
+};
