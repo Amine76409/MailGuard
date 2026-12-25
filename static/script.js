@@ -162,3 +162,47 @@ function afficherLien(l) {
   return d;
 }
 
+function remplir(r) {
+  const c = niveau(r.score);
+  $("barre").className = "barre " + c;
+  $("verdict").textContent = PHRASES[r.verdict];
+  $("conseil").textContent = `Risque de ${r.score} sur 100. ${CONSEILS[r.verdict]}`;
+
+  $("parties").replaceChildren(...r.parties.map((p) => {
+    const d = balise("div", null, "partie");
+    d.append(balise("span", p.nom));
+    if (p.valeur === null) d.append(balise("em", { IA: "message trop court", Liens: "aucun lien", "Expéditeur": "inconnu, dépose le .eml" }[p.nom]));
+    else {
+      const b = balise("div"), i = balise("i");
+      i.style.width = "0";
+      setTimeout(() => (i.style.width = p.valeur + "%"), 30);
+      b.append(i);
+      d.append(b, balise("b", p.valeur));
+    }
+    return d;
+  }));
+
+  $("raisons").replaceChildren(...r.raisons.map((x) => {
+    const li = balise("li"), d = balise("div");
+    d.append(balise("b", x.titre), balise("span", x.detail));
+    li.append(d);
+    if (r.surligne.some((s) => s.type === x.type)) {
+      li.className = "cible";
+      li.onmouseenter = () => eclairer(x.type, true);
+      li.onmouseleave = () => eclairer(x.type, false);
+      li.onclick = () => document.querySelector(`#lecture mark[data-type="${x.type}"]`)?.scrollIntoView({ block: "center", behavior: calme ? "auto" : "smooth" });
+    }
+    return li;
+  }));
+
+  $("ia").replaceChildren();
+  if (r.ia === null) $("ia").textContent = "Message trop court pour que l'IA ait un avis.";
+  else {
+    $("ia").append(r.genre === "lien" ? "D'après l'IA, la forme de ce lien ressemble à " : "D'après l'IA, les mots ressemblent à ", balise("b", r.ia + " %"), " à du phishing.");
+    if (r.mots.length && r.ia >= 50) $("ia").append(" Ce qui pèse le plus : ", balise("b", r.mots.join(", ")), ".");
+  }
+  $("liens").replaceChildren(...(r.liens.length ? [balise("h3", r.liens.length > 1 ? "Radiographie des liens" : "Radiographie du lien")] : []), ...r.liens.map(afficherLien));
+  $("faire").hidden = r.score < 35;
+  choisirCas("non");
+}
+
