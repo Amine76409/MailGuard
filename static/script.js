@@ -123,3 +123,42 @@ async function balayer(mien) {
   if (mien === numero) allumer(false);
 }
 
+// ---------- Resultat ----------
+function afficherEnveloppe(e) {
+  $("enveloppe").hidden = !e;
+  $("pieces").hidden = !e?.pieces.length;
+  if (!e) return;
+  $("env-nom").textContent = e.nom || "Sans nom";
+  $("env-adresse").textContent = e.adresse;
+  $("env-reponse").textContent = e.reponse && e.reponse !== e.adresse ? "Réponse envoyée à " + e.reponse : "";
+  $("env-objet").textContent = e.objet || "Sans objet";
+  const d = new Date(e.date);
+  $("env-date").textContent = e.date && !isNaN(d) ? d.toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" }) : "";
+  $("cachets").replaceChildren(...(e.brut ? ["spf", "dkim", "dmarc"] : []).map((n) => {
+    const v = e.tampons[n], etat = v === "pass" ? "pass" : /fail/.test(v) ? "fail" : "absent";
+    const c = balise("span", `${n.toUpperCase()} ${{ pass: "validé", fail: "refusé", absent: "absent" }[etat]}`, "cachet " + etat);
+    c.title = { spf: "Le serveur a-t-il le droit d'envoyer pour ce domaine ?", dkim: "Le mail est-il signé et intact ?", dmarc: "Le propriétaire du domaine confirme-t-il l'envoi ?" }[n];
+    return c;
+  }));
+  $("pieces").replaceChildren(...e.pieces.map((p) => {
+    const li = balise("li", `Pièce jointe : ${p.nom} (${p.taille < 1024 ? p.taille + " octets" : Math.round(p.taille / 1024) + " Ko"})`);
+    li.append(balise("code", "SHA-256 " + p.sha256));
+    return li;
+  }));
+}
+
+function afficherLien(l) {
+  const d = balise("div", null, "radio"), t = balise("div", null, "tete"), u = balise("div", null, "url"), m = l.morceaux;
+  t.append(balise("span", l.score >= 35 ? "Lien louche" : "Lien"), balise("span", `${l.score} sur 100`, niveau(l.score)));
+  if (m.compte) u.append(m.protocole || "", balise("span", m.compte, "compte"), m.sous || "");
+  else u.append((m.protocole || "") + (m.sous || ""));
+  u.append(balise("b", m.domaine), m.chemin || "");
+  d.append(t, u, balise("p", `Le vrai propriétaire du site, c'est la partie soulignée : ${m.domaine}. Le reste ne prouve rien.`, "note"));
+  if (l.raisons.length) {
+    const ul = balise("ul");
+    l.raisons.forEach((x) => { const li = balise("li"); li.append(balise("b", x.titre), " : " + x.detail); ul.append(li); });
+    d.append(ul);
+  }
+  return d;
+}
+
