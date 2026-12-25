@@ -1,0 +1,26 @@
+{
+  "anglais_facile": {
+    "justesse": 99.6,
+    "precision": 99.6,
+    "rappel": 99.1,
+    "nombre": 3309
+  },
+  "anglais": {
+    "justesse": 98.9,
+    "precision": 98.6,
+    "rappel": 93.2,
+    "nombre": 4688
+  },
+  "francais": {
+    "justesse": 93.2,
+    "precision": 89.7,
+    "rappel": 87.8,
+    "nombre": 974
+  },
+  "liens": {
+    "justesse": 95.3,
+    "precision": 97.1,
+    "rappel": 93.3,
+    "nombre": 4000
+  }
+}
