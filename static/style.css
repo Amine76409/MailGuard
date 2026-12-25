@@ -38,3 +38,16 @@ nav button{font-size:15px;padding:9px 16px}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:20px}
 #erreur{color:var(--rouge);font-weight:600;margin:12px 0 0;min-height:4px}
+.essais{color:var(--doux);margin:10px 0 0}.essais button{background:none;border-radius:4px;padding:5px 2px;margin-right:10px;color:var(--texte);font-weight:400;text-decoration:underline;text-decoration-color:var(--doux);text-underline-offset:5px}.essais button:hover{background:none;text-decoration-color:currentColor}
+
+/* ---------- Verdict ---------- */
+.fini #intro{display:none}#verdict{min-height:1em}#conseil{margin-bottom:28px}
+.barre{height:12px;border-radius:6px;background:var(--gris);overflow:hidden;margin-bottom:46px}
+.barre i{display:block;width:0;height:100%;border-radius:6px;background:var(--doux)}
+.barre.danger i{background:var(--plein-rouge)}.barre.suspect i{background:var(--plein-orange)}.barre.ok i{background:var(--plein-vert)}
+.barre.danger i,.barre.suspect i,.barre.ok i{transition:width .8s cubic-bezier(.2,.8,.2,1),background-color .3s}
+.danger{color:var(--rouge)}.suspect{color:var(--orange)}.ok{color:var(--vert)}
+.fini .colonnes{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:52px;align-items:start}
+
+/* ---------- Le mail ---------- */
+#enveloppe{margin-bottom:20px}#enveloppe p{margin:0;color:var(--doux);overflow-wrap:anywhere}#enveloppe h2{margin:4px 0;overflow-wrap:anywhere}
