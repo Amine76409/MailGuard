@@ -67,3 +67,59 @@ function surligner(zone, r, numeros) {
   }
   zone.append(r.texte.slice(position));
 }
+// Passer sur un indice eclaire les bons passages
+function eclairer(type, oui) {
+  document.querySelectorAll("#lecture mark").forEach((m) => m.classList.toggle("vu", oui && m.dataset.type === type && (type !== "lien" || m.classList.contains("mauvais"))));
+}
+
+// ---------- Lampe UV ----------
+function allumer(oui) {
+  document.body.classList.toggle("nuit", oui);
+  $("uv").hidden = !oui;
+  $("lampe").setAttribute("aria-pressed", oui);
+  $("lampe").textContent = oui ? "Éteindre la lampe" : "Lampe UV";
+  if (oui) $("uv").scrollTop = $("lecture").scrollTop;
+}
+function viser(e) {
+  const c = $("uv").getBoundingClientRect();
+  $("uv").style.setProperty("--x", e.clientX - c.left + "px");
+  $("uv").style.setProperty("--y", e.clientY - c.top + "px");
+}
+$("lettre").addEventListener("pointermove", viser);
+$("lecture").addEventListener("scroll", () => ($("uv").scrollTop = $("lecture").scrollTop));
+$("lampe").onclick = () => {
+  const oui = !document.body.classList.contains("nuit");
+  // au clavier ou au doigt, on pose la lampe sur le premier indice
+  const m = document.querySelector("#lecture mark");
+  if (oui && m) {
+    const a = m.getBoundingClientRect(), c = $("lecture").getBoundingClientRect();
+    $("uv").style.setProperty("--x", a.left - c.left + a.width / 2 + "px");
+    $("uv").style.setProperty("--y", a.top - c.top + 12 + "px");
+  }
+  allumer(oui);
+};
+
+// La lampe balaie la lettre de haut en bas
+async function balayer(mien) {
+  if (calme) return;
+  document.body.classList.add("scan");
+  $("uv").classList.add("balaie");
+  allumer(true);
+  await pause(350);
+  const h = $("uv").clientHeight, duree = Math.min(1900, 900 + h * 1.6), debut = performance.now();
+  await new Promise((fini) => {
+    // un minuteur de secours, car l'animation s'arrete si l'onglet est cache
+    const secours = setTimeout(fini, duree + 500);
+    (function image(t) {
+      const p = Math.min(1, Math.max(0, (t - debut) / duree));
+      $("uv").style.setProperty("--b", -240 + (h + 240) * p + "px");
+      $("barre").firstElementChild.style.width = p * 100 + "%"; // la barre suit la lampe
+      if (p < 1 && mien === numero) requestAnimationFrame(image);
+      else { clearTimeout(secours); fini(); }
+    })(debut);
+  });
+  $("uv").classList.remove("balaie");
+  document.body.classList.remove("scan");
+  if (mien === numero) allumer(false);
+}
+
