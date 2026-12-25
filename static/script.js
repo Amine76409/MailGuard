@@ -317,3 +317,56 @@ $("copier").onclick = async () => {
   catch { $("copier").textContent = "Copie impossible"; }
   setTimeout(() => ($("copier").textContent = "Copier le rapport"), 1500);
 };
+$("imprimer").onclick = () => print();
+
+// ---------- Entrainement ----------
+let jeu = null;
+async function commencer() {
+  $("jouer").disabled = $("rejouer").disabled = true;
+  try {
+    const messages = await (await fetch("/entrainement")).json();
+    jeu = { messages, i: 0, moi: 0, machine: 0, rates: [] };
+    $("jeu-debut").hidden = $("jeu-fin").hidden = true;
+    $("jeu").hidden = false;
+    poser();
+  } catch { $("jouer").textContent = "Le serveur ne répond pas"; }
+  $("jouer").disabled = $("rejouer").disabled = false;
+}
+function poser() {
+  const m = jeu.messages[jeu.i];
+  $("jeu-numero").textContent = `${m.canal}, message ${jeu.i + 1} sur ${jeu.messages.length}`;
+  $("jeu-texte").textContent = m.texte;
+  $("jeu-reponse").hidden = true;
+  for (const id of ["vrai", "faux"]) { $(id).disabled = false; $(id).className = ""; }
+}
+function repondre(arnaque) {
+  const m = jeu.messages[jeu.i], juste = arnaque === m.arnaque;
+  if (juste) jeu.moi++; else jeu.rates.push(m);
+  if (m.analyse.score >= 35 === m.arnaque) jeu.machine++;
+  for (const id of ["vrai", "faux"]) $(id).disabled = true;
+  $(m.arnaque ? "faux" : "vrai").className = "bon";
+  if (!juste) $(arnaque ? "faux" : "vrai").className = "mal";
+  if (m.arnaque) surligner($("jeu-texte"), m.analyse, {});
+  const z = $("jeu-reponse");
+  z.hidden = false;
+  z.querySelector("h2").textContent = juste ? (m.arnaque ? "Bien vu, c'est une arnaque" : "Oui, c'est un vrai") : m.arnaque ? "Raté, c'était une arnaque" : "Raté, c'était un vrai";
+  z.querySelector("h2").className = juste ? "ok" : "danger";
+  z.querySelector("p").textContent = `${m.indice} La machine lui donne ${m.analyse.score} sur 100.`;
+  $("suivant").textContent = jeu.i + 1 === jeu.messages.length ? "Voir mon score" : "Suivant";
+  $("suivant").focus();
+}
+$("vrai").onclick = () => repondre(false);
+$("faux").onclick = () => repondre(true);
+$("suivant").onclick = () => {
+  if (++jeu.i < jeu.messages.length) return poser();
+  $("jeu").hidden = true;
+  $("jeu-fin").hidden = false;
+  const d = jeu.moi - jeu.machine;
+  $("jeu-fin").querySelector("h1").textContent = d > 0 ? "Tu bats la machine" : d === 0 ? "Égalité avec la machine" : "La machine gagne";
+  $("tableau").replaceChildren(...[["Toi", jeu.moi], ["La machine", jeu.machine]].map(([nom, n]) => { const x = balise("div", nom); x.append(balise("b", `${n}/${jeu.messages.length}`)); return x; }));
+  const passees = jeu.rates.filter((m) => m.arnaque).length;
+  $("jeu-conseil").textContent = passees ? `Tu as laissé passer ${passees} arnaque${passees > 1 ? "s" : ""}. Regarde toujours la fin du nom de domaine avant de cliquer.` : jeu.rates.length ? "Aucune arnaque ne t'a eu. Tu es juste un peu trop méfiant." : "Aucune erreur. Fais tester tes parents.";
+};
+$("jouer").onclick = $("rejouer").onclick = commencer;
+
+changerPage();
