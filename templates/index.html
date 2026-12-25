@@ -94,3 +94,30 @@ document.documentElement.dataset.theme = theme === "sombre" ? "sombre" : "clair"
   <div id="jeu-fin" hidden><h1></h1><div id="tableau"></div><p id="jeu-conseil"></p><button class="principal" id="rejouer">Rejouer</button></div>
 </main>
 
+<main id="fiabilite" hidden>
+  <h1>Est-ce que ça marche vraiment ?</h1>
+  <p class="gros">Sur {{ complet.phishing }} arnaques en français, l'outil en repère <b>{{ complet.reperes }}</b>. Sur {{ complet.normaux }} messages normaux, il se trompe <b>{{ complet.fausses_alertes }}</b> fois.</p>
+  <p>Ces arnaques sont de vrais exemples. L'IA n'avait jamais vu ces messages pendant l'entraînement, ni une copie presque pareille. Les messages normaux sont surtout des SMS entre proches, donc attends-toi à plus de fausses alertes sur de vrais mails de commerçants.</p>
+  <h2>Les trois IA, notées seules</h2>
+  <div class="defile"><table>
+    <thead><tr><th>Modèle</th><th>Bonnes réponses</th><th>Phishing repéré</th><th>Alertes justes</th><th>Testé sur</th></tr></thead>
+    <tbody>
+    {% for nom, n in [("Messages en français", notes.francais), ("Mails en anglais, autre source et plus récents", notes.anglais), ("Liens", notes.liens)] %}
+      <tr><th>{{ nom }}</th><td>{{ n.justesse }} %</td><td>{{ n.rappel }} %</td><td>{{ n.precision }} %</td><td>{{ n.nombre }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <h2>Comment le score est fait</h2>
+  <ul class="points">
+    <li><b>Texte</b> : des règles cherchent l'urgence, la menace, les demandes d'infos privées.</li>
+    <li><b>IA</b> : elle compare les mots avec les messages qu'elle a appris.</li>
+    <li><b>Liens</b> : faux domaine, lien déguisé, adresse cachée. Le lien n'est jamais ouvert.</li>
+    <li><b>Expéditeur</b> : adresse, réponse envoyée ailleurs, tampons SPF, DKIM et DMARC, pièces jointes.</li>
+  </ul>
+  <p>Un score bas ne prouve pas qu'un message est sûr. En cas de doute, va sur le site officiel toi-même. Tout reste sur ton ordinateur.</p>
+</main>
+
+<div id="depot" hidden><b>Lâche le mail ici</b></div>
+<script src="/static/script.js"></script>
+</body>
+</html>
