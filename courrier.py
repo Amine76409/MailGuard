@@ -83,3 +83,51 @@ def morceau_texte(partie):
         return (partie.get_payload(decode=True) or b"").decode("utf-8", "replace")
 
 
+def lire_mail(octets):
+    m = email.message_from_bytes(octets, policy=policy.default)
+    nom, adresse = parseaddr(str(m.get("From") or ""))
+    _, reponse = parseaddr(str(m.get("Reply-To") or ""))
+
+    html = m.get_body(preferencelist=("html",))
+    simple = m.get_body(preferencelist=("plain",))
+    liens = []
+    if html is not None:
+        lecteur = LecteurHTML()
+        lecteur.feed(str(morceau_texte(html)))
+        lecteur.close()
+        # on enleve les blancs du debut, et on decale les liens d'autant
+        decale = len(lecteur.texte) - len(lecteur.texte.lstrip())
+        texte = lecteur.texte.strip()
+        liens = [{**l, "debut": max(0, l["debut"] - decale), "fin": min(len(texte), l["fin"] - decale)} for l in lecteur.liens]
+    else:
+        texte = str(morceau_texte(simple)).strip() if simple is not None else ""
+
+    pieces = []
+    for p in m.iter_attachments():
+        contenu = p.get_payload(decode=True) or b""
+        pieces.append({"nom": p.get_filename() or "sans nom", "taille": len(contenu), "sha256": hashlib.sha256(contenu).hexdigest()})
+
+    return {
+        "nom": nom, "adresse": adresse.lower(), "reponse": reponse.lower(), "objet": str(m.get("Subject") or ""),
+        "a": str(m.get("To") or ""), "date": str(m.get("Date") or ""), "tampons": lire_tampons(m), "brut": True,
+        "texte": texte.replace("\r", ""), "liens": liens, "pieces": pieces,
+    }
+
+
+def lire_copie(texte):
+    """Un mail copie a la main, avec « De : ... » en haut. Renvoie None sinon."""
+    debut = texte[:600]
+    de = re.search(r"^\s*(?:de|from|exp[ée]diteur)\s*:\s*(.+)$", debut, re.I | re.M)
+    if not de or "@" not in de.group(1):
+        return None
+    adresse = re.search(r"[\w.+\-]+@[\w.\-]+\w", de.group(1))
+    if not adresse:
+        return None
+    objet = re.search(r"^\s*(?:objet|sujet|subject)\s*:\s*(.+)$", debut, re.I | re.M)
+    reponse = re.search(r"^\s*(?:répondre à|reply-to)\s*:\s*\S*?([\w.+\-]+@[\w.\-]+\w)", debut, re.I | re.M)
+    nom = de.group(1).replace(adresse.group(), "").strip(" <>()\"'")
+    return {"nom": nom, "adresse": adresse.group().lower(), "reponse": reponse.group(1).lower() if reponse else "",
+            "objet": objet.group(1).strip() if objet else "", "a": "", "date": "", "tampons": {}, "brut": False,
+            "texte": texte, "liens": [], "pieces": []}
+
+
