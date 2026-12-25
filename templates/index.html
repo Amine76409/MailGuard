@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Courrier suspect, détecteur de phishing</title>
+<script>
+// avant l'affichage, pour eviter un flash blanc en mode sombre
+let theme = matchMedia("(prefers-color-scheme: dark)").matches ? "sombre" : "clair";
+try { theme = localStorage.getItem("theme") || theme; } catch {}
+document.documentElement.dataset.theme = theme === "sombre" ? "sombre" : "clair";
+</script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="#analyser">Courrier suspect</a>
+  <nav><a href="#analyser">Analyser</a><a href="#entrainer">S'entraîner</a><a href="#fiabilite">Fiabilité</a><button id="theme"></button></nav>
+</header>
+
+<main id="analyser">
+  <div id="intro">
+    <h1>Ce message <span class="colle">est-il</span> une arnaque ?</h1>
+    <p>Colle un mail, un SMS ou un lien. Ou dépose un fichier .eml pour vérifier aussi l'expéditeur.</p>
+  </div>
+
+  <section id="tete" aria-live="polite" hidden>
+    <h1 id="verdict"></h1>
+    <p id="conseil"></p>
+    <div class="barre" id="barre"><i></i></div>
+  </section>
+
+  <div class="colonnes">
+    <div class="colonne">
+      <section id="enveloppe" hidden aria-label="Informations du mail">
+        <p><span id="env-nom"></span>, <span id="env-adresse"></span></p>
+        <p id="env-reponse"></p>
+        <h2 id="env-objet"></h2>
+        <p id="env-date"></p>
+        <div class="cachets" id="cachets"></div>
+      </section>
+      <section class="lettre" id="lettre">
+        <label for="texte" class="sr">Message à analyser</label>
+        <textarea id="texte" spellcheck="false" placeholder="Colle le message ici…"></textarea>
+        <div id="lecture" class="page" tabindex="0" hidden></div>
+        <div id="uv" class="page" aria-hidden="true" hidden></div>
+      </section>
+      <ul id="pieces" hidden></ul>
+      <div class="actions">
+        <button id="bouton" class="principal">Analyser</button>
+        <button id="nouveau" class="principal" hidden>Nouveau message</button>
+        <button id="lampe" aria-pressed="false" hidden>Lampe UV</button>
+        <label class="bouton" id="choisir">Ouvrir un .eml<input type="file" id="fichier" accept=".eml"></label>
+      </div>
+      <p id="erreur" role="alert"></p>
+      <p class="essais" id="essais">Essayer avec
+        <button data-fichier="faux-paypal">un faux mail PayPal</button>
+        <button data-ex="colis">un faux colis</button>
+        <button data-ex="parent">un SMS de « ton enfant »</button>
+        <button data-ex="lien">un lien</button>
+        <button data-fichier="vrai-mail">un vrai mail</button>
+      </p>
+    </div>
