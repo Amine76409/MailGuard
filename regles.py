@@ -199,3 +199,25 @@ def regles_lien(lien):
     return min(100, sum(r["points"] for r in raisons)), raisons
 
 
+def regles_texte(texte):
+    """Renvoie (points, raisons, morceaux a surligner)."""
+    raisons, surligne, total = [], [], 0
+    for nom, points, titre, detail, motif in REGLES_TEXTE:
+        trouves = list(re.finditer(motif, texte, re.I))
+        if trouves:
+            total += points
+            raisons.append({"points": points, "titre": titre, "detail": detail, "type": nom})
+            for t in trouves:
+                surligne.append({"debut": t.start(), "fin": t.end(), "type": nom, "titre": titre})
+    return min(100, total), raisons, surligne
+
+
+def nombre_points(raisons):
+    return min(100, sum(r["points"] for r in raisons))
+
+
+def est_francais(texte):
+    mots = re.findall(r"[a-zà-ÿ']+", texte.lower())
+    fr = sum(m in {"le", "la", "les", "des", "est", "vous", "votre", "de", "et", "un", "une", "pour", "sur", "nous", "je", "tu", "ton", "dans", "pas", "du"} for m in mots)
+    en = sum(m in {"the", "is", "you", "your", "of", "and", "a", "to", "for", "on", "we", "i", "in", "not", "this", "are", "it"} for m in mots)
+    return fr >= en
