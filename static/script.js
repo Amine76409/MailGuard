@@ -206,3 +206,56 @@ function remplir(r) {
   choisirCas("non");
 }
 
+async function montrer(r, mien) {
+  dernier = r;
+  const numeros = {};
+  r.raisons.forEach((x, i) => x.type && (numeros[x.type] ??= i + 1));
+  surligner($("lecture"), r, numeros);
+  surligner($("uv"), r, numeros);
+  afficherEnveloppe(r.enveloppe);
+  $("texte").hidden = true;
+  $("lecture").hidden = false;
+  $("lecture").scrollTop = 0;
+  for (const id of ["bouton", "choisir", "essais"]) $(id).hidden = true;
+  $("analyser").classList.add("fini");
+  $("tete").hidden = false;
+  $("verdict").textContent = "Analyse en cours…";
+  $("conseil").textContent = "La lampe cherche les passages louches.";
+  $("barre").className = "barre";
+  $("barre").firstElementChild.style.width = "0";
+  if (r.genre === "mail") await balayer(mien);
+  if (mien !== numero) return;
+  $("nouveau").hidden = false;
+  $("lampe").hidden = r.genre !== "mail";
+  $("resultat").hidden = $("suite").hidden = false;
+  remplir(r);
+  $("barre").firstElementChild.style.width = Math.max(1, r.score) + "%";
+}
+
+function recommencer() {
+  numero++;
+  allumer(false);
+  $("analyser").classList.remove("fini");
+  for (const id of ["tete", "resultat", "suite", "enveloppe", "pieces", "lecture", "nouveau", "lampe"]) $(id).hidden = true;
+  for (const id of ["texte", "bouton", "choisir", "essais"]) $(id).hidden = false;
+  $("bouton").disabled = false;
+  $("erreur").textContent = "";
+}
+$("nouveau").onclick = () => { recommencer(); $("texte").value = ""; $("texte").focus(); };
+
+// Envoie au serveur et affiche la reponse
+async function demander(url, options) {
+  const mien = ++numero;
+  $("erreur").textContent = "";
+  $("bouton").disabled = true;
+  try {
+    const rep = await fetch(url, options), r = await rep.json();
+    if (mien !== numero) return;
+    if (!rep.ok) $("erreur").textContent = r.erreur || "L'analyse n'a pas marché.";
+    else await montrer(r, mien);
+  } catch (e) {
+    console.error(e);
+    if (mien === numero) $("erreur").textContent = "Le serveur ne répond pas. Relance lancer.bat.";
+  }
+  $("bouton").disabled = false;
+}
