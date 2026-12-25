@@ -58,3 +58,28 @@ class LecteurHTML(HTMLParser):
         self.texte += t
 
 
+def ressemble_a_un_mail_brut(texte):
+    # au moins 3 vrais en-tetes dans les 30 premieres lignes
+    debut = "\n".join(texte.lstrip().split("\n")[:30])
+    noms = {n.lower() for n in re.findall(r"^(From|To|Subject|Date|Received|Return-Path|Reply-To|Message-ID|MIME-Version|Delivered-To|Content-Type):", debut, re.M | re.I)}
+    return "from" in noms and len(noms) >= 3
+
+
+def lire_tampons(message):
+    # SPF, DKIM et DMARC : le serveur qui a recu le mail a verifie l'expediteur
+    # on lit seulement le PREMIER en-tete, les suivants peuvent etre inventes par l'arnaqueur
+    ligne = str(message.get("Authentication-Results") or "").lower()
+    tampons = {}
+    for nom in ("spf", "dkim", "dmarc"):
+        m = re.search(nom + r"\s*=\s*(\w+)", ligne)
+        tampons[nom] = m.group(1) if m else "absent"
+    return tampons
+
+
+def morceau_texte(partie):
+    try:
+        return partie.get_content()
+    except (LookupError, UnicodeDecodeError, KeyError, ValueError):
+        return (partie.get_payload(decode=True) or b"").decode("utf-8", "replace")
+
+
