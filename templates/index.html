@@ -61,3 +61,36 @@ document.documentElement.dataset.theme = theme === "sombre" ? "sombre" : "clair"
         <button data-fichier="vrai-mail">un vrai mail</button>
       </p>
     </div>
+    <aside id="resultat" hidden>
+      <ol id="raisons"></ol>
+      <p id="ia"></p>
+      <div id="parties"></div>
+    </aside>
+  </div>
+
+  <section id="suite" hidden>
+    <div id="liens"></div>
+    <div id="faire">
+      <h3>Que faire maintenant ?</h3>
+      <div class="choix" role="group" aria-label="Ta situation"><button data-cas="non" aria-pressed="true">Je n'ai rien fait</button><button data-cas="clic" aria-pressed="false">J'ai cliqué</button><button data-cas="donne" aria-pressed="false">J'ai donné des infos</button></div>
+      <ul id="gestes"></ul>
+      <div class="actions"><button id="copier">Copier le rapport</button><button id="imprimer">Imprimer en PDF</button></div>
+    </div>
+  </section>
+</main>
+
+<main id="entrainer" hidden>
+  <div id="jeu-debut">
+    <h1>Tu te ferais avoir ?</h1>
+    <p>8 messages. Pour chacun, dis si c'est un vrai ou une arnaque. À la fin, tu compares avec la machine.</p>
+    <button class="principal" id="jouer">Commencer</button>
+  </div>
+  <div id="jeu" hidden>
+    <p id="jeu-numero"></p>
+    <div id="jeu-texte" class="page"></div>
+    <div class="reponses"><button id="vrai">C'est un vrai</button><button id="faux">C'est une arnaque</button></div>
+    <div id="jeu-reponse" hidden><h2></h2><p></p><button class="principal" id="suivant">Suivant</button></div>
+  </div>
+  <div id="jeu-fin" hidden><h1></h1><div id="tableau"></div><p id="jeu-conseil"></p><button class="principal" id="rejouer">Rejouer</button></div>
+</main>
+
