@@ -126,3 +126,44 @@ def tester_francais(d):
     return risque
 
 
+def entrainer():
+    print("L'IA apprend (une a deux minutes, une seule fois)...")
+    notes = {}
+
+    print("  1/3 mails en anglais")
+    mails = pd.read_csv("donnees/emails.csv.gz")
+    x, y = mails["texte"].map(nettoyer), mails["label"]
+    x1, x2, y1, y2 = train_test_split(x, y, test_size=0.2, random_state=1, stratify=y)
+    anglais = modele_mots().fit(x1, y1)
+    notes["anglais_facile"] = noter(y2, anglais.predict(x2))
+    # test plus honnete : une source et des annees jamais vues
+    cache = (mails["source"] == "SpamAssasin") | ((mails["source"] == "Nazario") & (mails["annee"] >= 2019))
+    notes["anglais"] = noter(y[cache], modele_mots().fit(x[~cache], y[~cache]).predict(x[cache]))
+
+    print("  2/3 messages en francais")
+    fr = charger_francais()
+    notes["francais"] = noter(fr["label"], tester_francais(fr) > 0.5)
+    francais = modele_mots(2).fit(fr["texte"].map(nettoyer_francais), fr["label"])
+
+    print("  3/3 liens")
+    liens = pd.read_csv("donnees/liens.csv.gz")
+    a, b, c, d = train_test_split(liens["url"], liens["label"], test_size=0.2, random_state=1, stratify=liens["label"])
+    lien = {
+        "lettres": make_pipeline(
+            TfidfVectorizer(analyzer="char", ngram_range=(2, 4), min_df=4, max_features=50000, sublinear_tf=True),
+            LogisticRegression(C=8, max_iter=1000)).fit(a.map(nettoyer_lien), c),
+        "forme": RandomForestClassifier(150, min_samples_leaf=3, random_state=1, n_jobs=-1).fit([chiffres_du_lien(l) for l in a], c),
+    }
+    lien["forme"].n_jobs = 1
+    notes["liens"] = noter(d, risque_lien(lien, b) > 0.5)
+
+    with open("notes.json", "w", encoding="utf-8") as f:
+        json.dump(notes, f, indent=2)
+    joblib.dump({"format": FORMAT, "version": sklearn.__version__, "anglais": anglais, "francais": francais, "lien": lien},
+                "modele.joblib", compress=3)
+    for nom, n in notes.items():
+        print("   ", nom, n)
+
+
+if __name__ == "__main__":
+    entrainer()
